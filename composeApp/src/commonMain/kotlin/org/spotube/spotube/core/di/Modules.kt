@@ -1,3 +1,4 @@
+﻿
 /*
  * Copyright (C) 2026 Kingkor Roy Tirtho and Spotube Contributors
  *
@@ -8,11 +9,11 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU Affero General Public License for more details.
  *
  * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
 package org.spotube.spotube.core.di
@@ -25,6 +26,8 @@ import org.spotube.spotube.core.audioplayer.AudioPlayerQueueRepository
 import org.spotube.spotube.core.audioplayer.DeviceAudioPlayerQueue
 import org.spotube.spotube.core.audioplayer.QueueStateRepository
 import org.spotube.spotube.core.db.Database
+import org.spotube.spotube.core.analytics.ListeningAnalyticsManager
+import org.spotube.spotube.core.analytics.ListeningHistoryRepository
 import org.spotube.spotube.core.discovery.DeviceDiscoveryService
 import org.spotube.spotube.core.discord.DiscordRpcService
 import org.spotube.spotube.core.jam.JamRoomClient
@@ -75,6 +78,7 @@ import org.spotube.spotube.modules.library.local_tracks.media.LocalMediaFoldersC
 import org.spotube.spotube.modules.library.local_tracks.media.LocalMediaLibraryCoordinator
 import org.spotube.spotube.modules.library.playlist.LibraryPlaylistsViewModel
 import org.spotube.spotube.modules.lyrics.LyricsViewModel
+import org.spotube.spotube.modules.analytics.ListeningAnalyticsViewModel
 import org.spotube.spotube.modules.playlist.AddTracksToPlaylistViewModel
 import org.spotube.spotube.modules.playlist.PlaylistRepository
 import org.spotube.spotube.modules.playlist.PlaylistViewModel
@@ -119,6 +123,7 @@ expect val platformModules: Module
 val sharedModules = module {
     includes(navigationModule)
     singleOf(::Database)
+    singleOf(::ListeningHistoryRepository)
     single { HttpClientFactory() } withOptions { onClose { it?.close() } }
 
     singleOf(::WebViewController)
@@ -292,6 +297,9 @@ val sharedModules = module {
     // Lyrics
     viewModelOf(::LyricsViewModel)
 
+    // Listening Analytics
+    viewModelOf(::ListeningAnalyticsViewModel)
+
     // Local playback proxy server
     single {
         CollectionPlaybackHelper(
@@ -333,6 +341,9 @@ val sharedModules = module {
     single<AudioPlayerQueue> {
         DeviceAudioPlayerQueue(get(), get(), get(), get(), get())
     }
+
+    // Listening Analytics manager
+    single { ListeningAnalyticsManager(get(), get(), get(), get()) } withOptions { createdAtStart() }
 
     single { DiscordRpcService(get(), get()) } withOptions { createdAtStart() }
 
