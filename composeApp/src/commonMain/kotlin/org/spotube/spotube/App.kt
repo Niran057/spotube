@@ -86,6 +86,7 @@ import spotube.composeapp.generated.resources.library_tab_downloads
 import spotube.composeapp.generated.resources.library_tab_local_tracks
 import spotube.composeapp.generated.resources.library_tab_playlists
 import spotube.composeapp.generated.resources.library_toolbar_compact_title
+import spotube.composeapp.generated.resources.listening_analytics_title
 import spotube.composeapp.generated.resources.nav_devices
 import spotube.composeapp.generated.resources.nav_group_connect
 import spotube.composeapp.generated.resources.nav_group_on_device
@@ -110,6 +111,11 @@ private val tabs = listOf<NavigationItem>(
 )
 
 val sidebarTabs = tabs + listOf(
+    NavigationItem.Tab<Any>(
+        Res.string.listening_analytics_title,
+        Iconsax.IconsaxMusicDashboard,
+        Routes.ListeningAnalytics
+    ),
     NavigationItem.Group(
         Res.string.library_toolbar_compact_title,
         items = listOf(
