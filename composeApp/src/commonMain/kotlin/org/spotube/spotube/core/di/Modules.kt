@@ -123,7 +123,11 @@ expect val platformModules: Module
 val sharedModules = module {
     includes(navigationModule)
     singleOf(::Database)
-    singleOf(::ListeningHistoryRepository)
+    single {
+        ListeningHistoryRepository(
+            database = get<Database>()
+        )
+    }
     single { HttpClientFactory() } withOptions { onClose { it?.close() } }
 
     singleOf(::WebViewController)
